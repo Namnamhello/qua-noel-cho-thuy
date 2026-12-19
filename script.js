@@ -3,7 +3,7 @@
    ========================================================= */
 
 // Tên và lá thư đã được khoá bằng mật khẩu. Chuỗi này tạo bằng file ma-hoa.html
-const BI_MAT = "EC2bvp3bIocPmBoBE5aLbs+b0wbGtCffawIMVY0XyxymePJfBDfhkJtiQKnKYknsJ1sm8BP4xYfU77fJReESrx2SAGYwUaKB+gWGVzFzmkU3tVbCTP4FkkF4p1vL5zMgK32YW/nQnK56uJPFpXoMM9hGMjrVzfUp3APcgC9DAA==";
+const BI_MAT = "GCDy+Jlwxs0Jtr11AqAhz4Im5rdybB8Q1h2X28C9Map4k+F6cF2Ebaw49JjE4RD3LVU4WXZ6T/uDg43wNO6IjHpG51GWBt1KekdmPJv79z43Ubu/Fr/7MCo02bzFcapOiQjORoKDRIaWtNBCm3PRdUhzkMc9495rZgGLTH0=";
 let THU = "";
 
 // Danh sách việc cần làm khi mở quà. Các bước sau đã thêm việc vào đây.
