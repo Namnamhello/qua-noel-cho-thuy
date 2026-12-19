@@ -3,8 +3,7 @@
    ========================================================= */
 
 // Tên và lá thư đã được khoá bằng mật khẩu. Chuỗi này tạo bằng file ma-hoa.html
-const BI_MAT = "KXam4vj8MunQLLDdXhDDFfrImMaUdvBxZg0sxrdz55OIOL3GXVxo8V+L8mgTRTxVuxrV0nCZTn+tH9IYMOOCZzybguIGimgDAd0H4vvDznL2KG9q7fWj/zfpt1G+J1cpX6Yo94RiKNlZ3+5EtN0KJ641rjqF1JSpZBXvHJY=";
-let TEN = "";            // có giá trị sau khi nhập đúng mật khẩu
+const BI_MAT = "EC2bvp3bIocPmBoBE5aLbs+b0wbGtCffawIMVY0XyxymePJfBDfhkJtiQKnKYknsJ1sm8BP4xYfU77fJReESrx2SAGYwUaKB+gWGVzFzmkU3tVbCTP4FkkF4p1vL5zMgK32YW/nQnK56uJPFpXoMM9hGMjrVzfUp3APcgC9DAA==";
 let THU = "";
 
 // Danh sách việc cần làm khi mở quà. Các bước sau đã thêm việc vào đây.
@@ -466,6 +465,7 @@ khiMoQua.push(function () {
 const tocDoBanDau = tocDoXoay;                        // nhớ tốc độ quay của cây ở bước 5
 lopVe.push(function (dt) {
   if (!daMoQua) return;
+  if (hinhHienTai !== "cay" && thoiGian - lucDoiHinh > CAC_HINH[soHinh].giay) hinhTiepTheo();
   if (hinhHienTai === "cay") {
     tocDoXoay = tocDoBanDau;
   } else {
