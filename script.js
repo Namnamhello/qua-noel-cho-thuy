@@ -3,7 +3,7 @@
    ========================================================= */
 
 // Tên và lá thư đã được khoá bằng mật khẩu. Chuỗi này tạo bằng file ma-hoa.html
-const BI_MAT = "HAooL2fU6QCZyFS10zAhuxo1FM2UZt+zaKJD4xEO3kbGIMrsZB+JftKp5AiRyRmcFMV1JRiJzg/aGNMucvV8ew11geE4hsoaBGQZ4jQ7Kux/TlBSFUTENSqh7xd5x4EUsSWWerV3RMQLV8AAvLNZGSiyiDmwsIc9x0RbdGriUI3dDZhl0f65TUzM6sK3InZ5PW6h4sN2";
+const BI_MAT = "KXam4vj8MunQLLDdXhDDFfrImMaUdvBxZg0sxrdz55OIOL3GXVxo8V+L8mgTRTxVuxrV0nCZTn+tH9IYMOOCZzybguIGimgDAd0H4vvDznL2KG9q7fWj/zfpt1G+J1cpX6Yo94RiKNlZ3+5EtN0KJ641rjqF1JSpZBXvHJY=";
 let TEN = "";            // có giá trị sau khi nhập đúng mật khẩu
 let THU = "";
 
