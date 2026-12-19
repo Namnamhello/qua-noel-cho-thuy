@@ -385,50 +385,63 @@ function diemTraiTim(i) {
     co: satVien ? 2.6 : 1.5 + Math.random() * 1.5,
   };
 }
-
-// Hình chữ: viết TEN lên một canvas ẩn (mỗi dòng một hàng), rồi lấy toạ độ những điểm có chữ
+// Hình chữ: viết từng dòng của TEN lên một canvas ẩn thật rộng, rồi lấy toạ độ những điểm có chữ.
+// Không dùng measureText để căn chữ: iPhone có lúc đo chữ hẹp hơn lúc vẽ thật, làm chữ bị cắt mất.
+const PHONG_CHU = "'Dancing Script', cursive";
 let diemChu = [], chuDaVe = null, tiLeCaoRong = 0.5;
-function chuanBiChu() {
-  chuDaVe = TEN;
-  const cacDong = (TEN || "♥").split("\n");
+
+// Vẽ một dòng lên canvas riêng, trả về các điểm có chữ (gốc toạ độ: đầu dòng, trên đường chân chữ)
+function diemMotDong(dong, co, phong) {
   const c = document.createElement("canvas");
-  c.width = 1000;
-  c.height = 800;
+  c.width = Math.ceil(co * (dong.length * 1.5 + 2));   // rộng gấp mấy lần cần, chữ không thể tràn ra ngoài
+  c.height = Math.ceil(co * 2.4);
   const g = c.getContext("2d");
-  g.font = "700 200px 'Dancing Script', cursive";
-  const dongDaiNhat = Math.max(...cacDong.map(function (d) { return g.measureText(d).width; }));
-  const coChu = Math.min(200 * 940 / dongDaiNhat, 740 / (cacDong.length * 1.2));   // vừa khung 1000 x 800
-  g.font = "700 " + coChu + "px 'Dancing Script', cursive";
+  g.font = "700 " + co + "px " + phong;
   g.fillStyle = "#fff";
-  g.textAlign = "center";
-  g.textBaseline = "middle";
-  cacDong.forEach(function (dong, k) {
-    g.fillText(dong, 500, 400 + (k - (cacDong.length - 1) / 2) * coChu * 1.2);
-  });
-  // lấy các điểm có chữ, đồng thời tìm khung bao quanh cả khối chữ
-  const anh = g.getImageData(0, 0, 1000, 800).data;
+  g.fillText(dong, co, co * 1.6);
+  const anh = g.getImageData(0, 0, c.width, c.height).data;
   const diem = [];
-  let trai = 1000, phai = 0, tren = 800, duoi = 0;
-  for (let y = 0; y < 800; y += 3) {
-    for (let x = 0; x < 1000; x += 3) {
-      if (anh[(y * 1000 + x) * 4 + 3] > 128) {
-        diem.push({ x: x, y: y });
-        trai = Math.min(trai, x);
-        phai = Math.max(phai, x);
-        tren = Math.min(tren, y);
-        duoi = Math.max(duoi, y);
-      }
+  for (let y = 0; y < c.height; y += 3) {
+    for (let x = 0; x < c.width; x += 3) {
+      if (anh[(y * c.width + x) * 4 + 3] > 128) diem.push({ x: x, y: y - co * 1.6 });
     }
   }
-  // đổi sang đơn vị: khối chữ rộng đúng 1, nằm chính giữa
+  return diem;
+}
+
+function chuanBiChu() {
+  chuDaVe = TEN;
+  const cacDong = ((TEN || "").trim() || "♥").split("\n");
+  const dongDaiNhat = Math.max(...cacDong.map(function (d) { return d.length; }));
+  const co = Math.min(200, 4000 / (dongDaiNhat * 1.5 + 2));    // tên dài thì vẽ nhỏ lại cho canvas khỏi quá to
+  const tatCa = [];
+  cacDong.forEach(function (dong, k) {
+    let diem = diemMotDong(dong, co, PHONG_CHU);
+    if (diem.length === 0 && dong.trim()) diem = diemMotDong(dong, co, "serif");   // phông chưa vẽ được thì dùng phông của máy
+    // căn giữa dòng theo nét chữ thật, dòng sau nằm dưới dòng trước
+    let dau = Infinity, cuoi = -Infinity;
+    diem.forEach(function (p) { dau = Math.min(dau, p.x); cuoi = Math.max(cuoi, p.x); });
+    diem.forEach(function (p) { tatCa.push({ x: p.x - (dau + cuoi) / 2, y: p.y + k * co * 1.2 }); });
+  });
+  // khung bao quanh cả khối chữ, rồi đổi sang đơn vị: khối chữ rộng đúng 1, nằm chính giữa
+  let trai = Infinity, phai = -Infinity, tren = Infinity, duoi = -Infinity;
+  tatCa.forEach(function (p) {
+    trai = Math.min(trai, p.x);
+    phai = Math.max(phai, p.x);
+    tren = Math.min(tren, p.y);
+    duoi = Math.max(duoi, p.y);
+  });
   const rong = Math.max(1, phai - trai);
-  tiLeCaoRong = (duoi - tren) / rong;
-  diemChu = diem.map(function (p) {
+  tiLeCaoRong = Math.max(0.1, (duoi - tren) / rong);
+  diemChu = tatCa.map(function (p) {
     return { x: (p.x - (trai + phai) / 2) / rong, y: (p.y - (tren + duoi) / 2) / rong };
   });
 }
-document.fonts.load("700 100px 'Dancing Script'");   // tải sẵn phông chữ viết tay
 
+// Lúc mở quà: tải sẵn phông cho đúng những chữ có trong TEN (cả chữ có dấu như ỳ, ồ)
+khiMoQua.push(function () { document.fonts.load("700 100px " + PHONG_CHU, TEN || "♥"); });
+// Phông nào tải xong muộn thì lần đổi hình sau vẽ lại chữ bằng phông đó
+document.fonts.addEventListener("loadingdone", function () { chuDaVe = null; });
 function diemTenNguoiYeu(i) {
   if (chuDaVe !== TEN || diemChu.length === 0) chuanBiChu();
   const d = diemChu[Math.floor(Math.random() * diemChu.length)];
