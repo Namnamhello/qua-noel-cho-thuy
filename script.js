@@ -629,35 +629,6 @@ document.addEventListener("visibilitychange", function () {
   else amThanh.resume();
 });
 
-/* =========================================================
-   BƯỚC 9: LÁ THƯ TAY
-   ========================================================= */
-const nutThu = document.getElementById("nutThu");
-const laThu = document.getElementById("laThu");
-const noiDungThu = document.getElementById("noiDungThu");
-let henGioGo = null;
-
-khiMoQua.push(function () {
-  setTimeout(function () { nutThu.classList.add("hien-nut"); }, 9000);
-});
-
-nutThu.addEventListener("click", function () {
-  laThu.classList.add("mo");
-  const cacChu = Array.from(THU);          // tách thư thành từng chữ
-  let soChu = 0;
-  noiDungThu.textContent = "";
-  clearInterval(henGioGo);
-  henGioGo = setInterval(function () {
-    soChu++;
-    noiDungThu.textContent = cacChu.slice(0, soChu).join("");   // hiện thêm 1 chữ
-    if (soChu >= cacChu.length) clearInterval(henGioGo);
-  }, 45);
-});
-
-document.getElementById("dongThu").addEventListener("click", function () {
-  laThu.classList.remove("mo");
-  clearInterval(henGioGo);
-});
 
 /* =========================================================
    BƯỚC 9 (BẢN CÓ KHOÁ THỜI GIAN): LÁ THƯ TAY
