@@ -466,7 +466,6 @@ khiMoQua.push(function () {
 const tocDoBanDau = tocDoXoay;                        // nhớ tốc độ quay của cây ở bước 5
 lopVe.push(function (dt) {
   if (!daMoQua) return;
-  if (thoiGian - lucDoiHinh > CAC_HINH[soHinh].giay) hinhTiepTheo();
   if (hinhHienTai === "cay") {
     tocDoXoay = tocDoBanDau;
   } else {
@@ -653,6 +652,84 @@ nutThu.addEventListener("click", function () {
     noiDungThu.textContent = cacChu.slice(0, soChu).join("");   // hiện thêm 1 chữ
     if (soChu >= cacChu.length) clearInterval(henGioGo);
   }, 45);
+});
+
+document.getElementById("dongThu").addEventListener("click", function () {
+  laThu.classList.remove("mo");
+  clearInterval(henGioGo);
+});
+
+/* =========================================================
+   BƯỚC 9 (BẢN CÓ KHOÁ THỜI GIAN): LÁ THƯ TAY
+   ========================================================= */
+
+// Lúc lá thư được mở, theo giờ trên máy người xem. Viết theo dạng năm-tháng-ngàyTgiờ:phút:giây
+const NGAY_MO_THU = new Date("2026-12-25T00:00:00");
+
+const nutThu = document.getElementById("nutThu");
+const laThu = document.getElementById("laThu");
+const noiDungThu = document.getElementById("noiDungThu");
+const demNguoc = document.getElementById("demNguoc");
+let henGioGo = null;
+
+khiMoQua.push(function () {
+  setTimeout(function () { nutThu.classList.add("hien-nut"); }, 9000);
+});
+
+function hai(so) { return String(so).padStart(2, "0"); }        // 5 thành "05"
+function conLai() { return Math.max(0, NGAY_MO_THU - new Date()); }   // số mili giây còn lại
+
+// Ghi ngày mở thư lên giấy, ví dụ "00:00 ngày 25/12/2026"
+document.getElementById("ngayMoThu").textContent =
+  hai(NGAY_MO_THU.getHours()) + ":" + hai(NGAY_MO_THU.getMinutes()) + " ngày " +
+  NGAY_MO_THU.getDate() + "/" + (NGAY_MO_THU.getMonth() + 1) + "/" + NGAY_MO_THU.getFullYear();
+
+// Mỗi giây: cập nhật đồng hồ đếm ngược và chữ trên nút
+function capNhatDemNguoc() {
+  const tongGiay = Math.floor(conLai() / 1000);
+  const ngay = Math.floor(tongGiay / 86400);
+  const gio = Math.floor((tongGiay % 86400) / 3600);
+  const phut = Math.floor((tongGiay % 3600) / 60);
+  const giay = tongGiay % 60;
+  document.getElementById("dnNgay").textContent = ngay;
+  document.getElementById("dnGio").textContent = hai(gio);
+  document.getElementById("dnPhut").textContent = hai(phut);
+  document.getElementById("dnGiay").textContent = hai(giay);
+  if (tongGiay > 0) {
+    nutThu.textContent = ngay > 0 ? "Thư mở sau " + ngay + " ngày"
+                                  : "Thư mở sau " + hai(gio) + ":" + hai(phut) + ":" + hai(giay);
+  } else {
+    nutThu.textContent = "Đọc thư";
+    if (!demNguoc.hidden) moThu();              // đang xem đồng hồ mà tới giờ thì mở thư luôn
+  }
+}
+setInterval(capNhatDemNguoc, 1000);
+capNhatDemNguoc();
+
+// Hiện lá thư, các chữ hiện dần như đang gõ
+function moThu() {
+  demNguoc.hidden = true;
+  noiDungThu.hidden = false;
+  const cacChu = Array.from(THU);
+  let soChu = 0;
+  noiDungThu.textContent = "";
+  clearInterval(henGioGo);
+  henGioGo = setInterval(function () {
+    soChu++;
+    noiDungThu.textContent = cacChu.slice(0, soChu).join("");
+    if (soChu >= cacChu.length) clearInterval(henGioGo);
+  }, 45);
+}
+
+nutThu.addEventListener("click", function () {
+  laThu.classList.add("mo");
+  if (conLai() > 0) {                          // chưa tới giờ: chỉ cho xem đồng hồ đếm ngược
+    noiDungThu.hidden = true;
+    demNguoc.hidden = false;
+    capNhatDemNguoc();
+  } else {
+    moThu();
+  }
 });
 
 document.getElementById("dongThu").addEventListener("click", function () {

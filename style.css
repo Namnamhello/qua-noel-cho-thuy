@@ -189,3 +189,19 @@ body {
   0%, 100% { transform: rotate(-8deg) scale(1.12); }
   50% { transform: rotate(8deg) scale(1.12); }
 }
+
+/* ---------- Bước 15: lá thư có khoá thời gian ---------- */
+#demNguoc { text-align: center; }
+.o-khoa { width: 54px; height: 54px; fill: none; stroke: #c2410c; stroke-width: 1.6; stroke-linecap: round; animation: lacKhoa 2.4s ease-in-out infinite; }
+@keyframes lacKhoa {
+  0%, 80%, 100% { transform: rotate(0); }
+  85% { transform: rotate(-12deg); }
+  90% { transform: rotate(12deg); }
+  95% { transform: rotate(-6deg); }
+}
+.khoa-tieu-de { margin: 8px 0 16px; font: 600 16px/1.5 "Be Vietnam Pro", Arial, sans-serif; }
+.o-so { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.o-so div { padding: 10px 0 8px; background: #fbe3c8; border-radius: 10px; }
+.o-so b { display: block; font: 700 28px/1.1 "Be Vietnam Pro", Arial, sans-serif; font-variant-numeric: tabular-nums; color: #7c2d12; }
+.o-so small { font-size: 12px; opacity: 0.75; }
+.khoa-loi { margin: 14px 0 0; font-family: "Dancing Script", cursive; font-size: 22px; }
