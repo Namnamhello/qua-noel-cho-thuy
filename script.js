@@ -691,16 +691,36 @@ setInterval(capNhatDemNguoc, 1000);
 capNhatDemNguoc();
 
 // Hiện lá thư, các chữ hiện dần như đang gõ
+// Hiện lá thư, các chữ hiện dần như đang gõ.
+// Cả lá thư được xếp sẵn (phần chưa gõ thì ẩn đi) nên chữ không nhảy dòng, và tờ giấy tự cuộn theo dòng đang gõ
+const toGiay = document.querySelector(".giay");
 function moThu() {
   demNguoc.hidden = true;
   noiDungThu.hidden = false;
   const cacChu = Array.from(THU);
-  let soChu = 0;
+  const daGo = document.createElement("span");     // phần đã hiện
+  const chuaGo = document.createElement("span");   // phần chưa hiện: vẫn chiếm chỗ nhưng ẩn đi
+  chuaGo.style.visibility = "hidden";
+  chuaGo.textContent = THU;
   noiDungThu.textContent = "";
+  noiDungThu.append(daGo, chuaGo);
+  toGiay.scrollTop = 0;
+  let soChu = 0;
   clearInterval(henGioGo);
   henGioGo = setInterval(function () {
+    const khung = toGiay.getBoundingClientRect();
+    // người đọc đang theo dõi nếu dòng đang gõ không bị khuất ở phía dưới (lỡ kéo xuống quá cũng tính)
+    const dangTheo = daGo.getBoundingClientRect().bottom <= khung.bottom + 4;
     soChu++;
-    noiDungThu.textContent = cacChu.slice(0, soChu).join("");
+    daGo.textContent = cacChu.slice(0, soChu).join("");
+    chuaGo.textContent = cacChu.slice(soChu).join("");
+    if (dangTheo) {
+      const dong = daGo.getBoundingClientRect().bottom;          // mép dưới của dòng đang gõ
+      if (dong > khung.bottom - 24 || dong < khung.top + 40) {
+        toGiay.scrollTop += dong - khung.bottom + 24;            // đưa dòng đang gõ về sát đáy tờ giấy
+      }
+      if (soChu >= cacChu.length) toGiay.scrollTop = toGiay.scrollHeight;   // gõ xong thì hiện cả nút Đóng thư
+    }
     if (soChu >= cacChu.length) clearInterval(henGioGo);
   }, 45);
 }
